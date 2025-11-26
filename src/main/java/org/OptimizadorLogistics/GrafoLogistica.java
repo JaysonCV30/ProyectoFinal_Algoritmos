@@ -28,15 +28,15 @@ public class GrafoLogistica {
         listaAdyacencia.get(ruta.getOrigen()).add(ruta);
     }
 
-    public Map<String, Integer> dijkstraIterativo(String origen) {
-        Map<String, Integer> distancias = new HashMap<>();
-        PriorityQueue<NodoDistancia> pq = new PriorityQueue<>(Comparator.comparingInt(n -> n.distancia));
+    public Map<String, Double> dijkstraIterativo(String origen) {
+        Map<String, Double> distancias = new HashMap<>();
+        PriorityQueue<NodoDistancia> pq = new PriorityQueue<>(Comparator.comparingDouble(n -> n.distancia));
 
         for (String centro : centros) {
-            distancias.put(centro, Integer.MAX_VALUE);
+            distancias.put(centro, Double.POSITIVE_INFINITY);
         }
-        distancias.put(origen, 0);
-        pq.offer(new NodoDistancia(origen, 0));
+        distancias.put(origen, 0.0);
+        pq.offer(new NodoDistancia(origen, 0.0));
 
         while (!pq.isEmpty()) {
             NodoDistancia actual = pq.poll();
@@ -45,7 +45,7 @@ public class GrafoLogistica {
             if (listaAdyacencia.containsKey(u)) {
                 for (Ruta ruta : listaAdyacencia.get(u)) {
                     String v = ruta.getDestino();
-                    int nuevaDistancia = distancias.get(u) + ruta.getCosto();
+                    double nuevaDistancia = distancias.get(u) + ruta.getCosto();
 
                     if (nuevaDistancia < distancias.get(v)) {
                         distancias.put(v, nuevaDistancia);
@@ -58,26 +58,26 @@ public class GrafoLogistica {
         return distancias;
     }
 
-    public Map<String, Integer> dijkstraRecursivo(String origen) {
-        Map<String, Integer> distancias = new HashMap<>();
+    public Map<String, Double> dijkstraRecursivo(String origen) {
+        Map<String, Double> distancias = new HashMap<>();
         Set<String> visitados = new HashSet<>();
 
         for (String centro : centros) {
-            distancias.put(centro, Integer.MAX_VALUE);
+            distancias.put(centro, Double.POSITIVE_INFINITY);
         }
-        distancias.put(origen, 0);
+        distancias.put(origen, 0.0);
 
         dijkstraRecursivo(origen, distancias, visitados);
         return distancias;
     }
 
-    private void dijkstraRecursivo(String actual, Map<String, Integer> distancias, Set<String> visitados) {
+    private void dijkstraRecursivo(String actual, Map<String, Double> distancias, Set<String> visitados) {
         visitados.add(actual);
 
         if (listaAdyacencia.containsKey(actual)) {
             for (Ruta ruta : listaAdyacencia.get(actual)) {
                 String vecino = ruta.getDestino();
-                int nuevaDistancia = distancias.get(actual) + ruta.getCosto();
+                double nuevaDistancia = distancias.get(actual) + ruta.getCosto();
 
                 if (nuevaDistancia < distancias.get(vecino)) {
                     distancias.put(vecino, nuevaDistancia);
@@ -85,7 +85,7 @@ public class GrafoLogistica {
             }
 
             String siguiente = null;
-            int minDistancia = Integer.MAX_VALUE;
+            double minDistancia = Double.POSITIVE_INFINITY;
 
             for (String centro : centros) {
                 if (!visitados.contains(centro) && distancias.get(centro) < minDistancia) {
@@ -100,12 +100,12 @@ public class GrafoLogistica {
         }
     }
 
-    public int[][] floydWarshall() {
+    public double[][] floydWarshall() {
         int n = centros.size();
-        int[][] distancias = new int[n][n];
+        double[][] distancias = new double[n][n];
 
         for (int i = 0; i < n; i++) {
-            Arrays.fill(distancias[i], Integer.MAX_VALUE);
+            Arrays.fill(distancias[i], Double.POSITIVE_INFINITY);
             distancias[i][i] = 0;
         }
 
@@ -123,8 +123,8 @@ public class GrafoLogistica {
         for (int k = 0; k < n; k++) {
             for (int i = 0; i < n; i++) {
                 for (int j = 0; j < n; j++) {
-                    if (distancias[i][k] != Integer.MAX_VALUE &&
-                            distancias[k][j] != Integer.MAX_VALUE) {
+                    if (distancias[i][k] != Double.POSITIVE_INFINITY &&
+                            distancias[k][j] != Double.POSITIVE_INFINITY) {
                         distancias[i][j] = Math.min(distancias[i][j],
                                 distancias[i][k] + distancias[k][j]);
                     }
@@ -138,7 +138,7 @@ public class GrafoLogistica {
     public List<Ruta> prim() {
         List<Ruta> mst = new ArrayList<>();
         Set<String> visitados = new HashSet<>();
-        PriorityQueue<Ruta> pq = new PriorityQueue<>(Comparator.comparingInt(Ruta::getCosto));
+        PriorityQueue<Ruta> pq = new PriorityQueue<>(Comparator.comparingDouble(Ruta::getCosto));
 
         if (centros.isEmpty()) return mst;
 
@@ -175,9 +175,9 @@ public class GrafoLogistica {
 
     private static class NodoDistancia {
         String nombre;
-        int distancia;
+        double distancia;
 
-        NodoDistancia(String nombre, int distancia) {
+        NodoDistancia(String nombre, double distancia) {
             this.nombre = nombre;
             this.distancia = distancia;
         }

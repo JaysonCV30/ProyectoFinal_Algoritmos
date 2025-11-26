@@ -24,9 +24,10 @@ public class CSVManager {
                 if (campos.length >= 3) {
                     String origen = campos[0].trim();
                     String destino = campos[1].trim();
-                    int costo = (int) Double.parseDouble(campos[2].trim());
+                    double costo = Double.parseDouble(campos[2].trim());
+                    String tipoRuta = campos[3].trim();
 
-                    grafo.agregarRuta(new Ruta(origen, destino, costo));
+                    grafo.agregarRuta(new Ruta(origen, destino, costo, tipoRuta));
                 }
             }
         }

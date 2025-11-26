@@ -259,7 +259,7 @@ public class OptimizadorMainUI extends Application {
             return;
         }
         try {
-            Map<String, Integer> distancias = grafo.dijkstraIterativo("CD-Mexicali");
+            Map<String, Double> distancias = grafo.dijkstraIterativo("CD-Mexicali");
             mostrarResultado("DIJKSTRA ITERATIVO - RUTAS DE DESPACHO\n\nOrigen: CD-Mexicali\n\n" + generarDistanciasDijkstra(distancias));
         } catch (Exception e) {
             mostrarError("Error en Dijkstra iterativo: " + e.getMessage());
@@ -272,7 +272,7 @@ public class OptimizadorMainUI extends Application {
             return;
         }
         try {
-            Map<String, Integer> distancias = grafo.dijkstraRecursivo("CD-Mexicali");
+            Map<String, Double> distancias = grafo.dijkstraRecursivo("CD-Mexicali");
             mostrarResultado("DIJKSTRA RECURSIVO - RUTAS DE DESPACHO\n\nOrigen: CD-Mexicali\n\n" + generarDistanciasDijkstra(distancias));
         } catch (Exception e) {
             mostrarError("Error en Dijkstra recursivo: " + e.getMessage());
@@ -285,7 +285,7 @@ public class OptimizadorMainUI extends Application {
             return;
         }
         try {
-            int[][] matriz = grafo.floydWarshall();
+            double[][] matriz = grafo.floydWarshall();
             mostrarResultado("FLOYD-WARSHALL - CONECTIVIDAD TOTAL\n\n" + generarMatrizFloydWarshall(matriz));
         } catch (Exception e) {
             mostrarError("Error en Floyd-Warshall: " + e.getMessage());
@@ -307,10 +307,101 @@ public class OptimizadorMainUI extends Application {
 
     private void insertarProducto() {
         mostrarResultado("INSERTAR PRODUCTO - ARBOL AVL\n\nInsercion con balanceo automatico despues de cada operacion");
+        if (inventario == null) {
+            mostrarError("Primero cargue un archivo de inventario");
+            return;
+        }
+
+        Dialog<Producto> dialog = new Dialog<>();
+        dialog.setTitle("Insertar Producto");
+        dialog.setHeaderText("Ingrese los datos del nuevo producto:");
+
+        // Botones OK / Cancelar
+        ButtonType okButtonType = new ButtonType("Insertar", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(okButtonType, ButtonType.CANCEL);
+
+        // Campos de entrada
+        TextField idField = new TextField();
+        idField.setPromptText("ID (número entero)");
+
+        TextField nombreField = new TextField();
+        nombreField.setPromptText("Nombre");
+
+        TextField stockField = new TextField();
+        stockField.setPromptText("Stock (número entero)");
+
+        TextField ubicacionField = new TextField();
+        ubicacionField.setPromptText("Ubicación");
+
+        VBox content = new VBox(10);
+        content.getChildren().addAll(
+                new Label("ID:"), idField,
+                new Label("Nombre:"), nombreField,
+                new Label("Stock:"), stockField,
+                new Label("Ubicación:"), ubicacionField
+        );
+        dialog.getDialogPane().setContent(content);
+
+        // Convertir resultado
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == okButtonType) {
+                try {
+                    String id = idField.getText().trim();
+                    String nombre = nombreField.getText().trim();
+                    int stock = Integer.parseInt(stockField.getText().trim());
+                    String ubicacion = ubicacionField.getText().trim();
+                    return new Producto(id, nombre, stock, ubicacion);
+                } catch (NumberFormatException e) {
+                    mostrarError("ID y Stock deben ser números enteros válidos.");
+                    return null;
+                }
+            }
+            return null;
+        });
+
+        Optional<Producto> result = dialog.showAndWait();
+        result.ifPresent(producto -> {
+            inventario.insertar(producto);
+            mostrarResultado("PRODUCTO INSERTADO EN AVL\n\n"
+                    + "ID: " + producto.getId() + "\n"
+                    + "Nombre: " + producto.getNombre() + "\n"
+                    + "Stock: " + producto.getStock() + "\n"
+                    + "Ubicación: " + producto.getUbicacion() + "\n\n"
+                    + "El árbol AVL se balanceó automáticamente.");
+        });
     }
 
     private void buscarProducto() {
         mostrarResultado("BUSCAR PRODUCTO - ARBOL AVL\n\nBusqueda estandar O(log n) en arbol binario balanceado");
+        if (inventario == null) {
+            mostrarError("Primero cargue un archivo de inventario");
+            return;
+        }
+
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Buscar Producto");
+        dialog.setHeaderText("Ingrese el ID del producto a buscar:");
+        dialog.setContentText("ID: ");
+
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(idStr -> {
+            try {
+                String id = idStr.trim();
+                Producto buscado = inventario.buscar(new Producto(id, "", 0, ""));
+
+                if (buscado != null) {
+                    mostrarResultado("PRODUCTO ENCONTRADO\n\n"
+                            + "ID: " + buscado.getId() + "\n"
+                            + "Nombre: " + buscado.getNombre() + "\n"
+                            + "Stock: " + buscado.getStock() + "\n"
+                            + "Ubicación: " + buscado.getUbicacion());
+                } else {
+                    mostrarResultado("El producto con ID " + id + " no existe en el inventario.");
+                }
+            } catch (NumberFormatException e) {
+                mostrarError("El ID debe ser un numero entero valido");
+            }
+        });
     }
 
     private void mostrarInorden() {
@@ -356,7 +447,9 @@ public class OptimizadorMainUI extends Application {
     }
 
     private String generarResumenGrafo() {
-        if (grafo == null) return "Grafo no cargado";
+        if (grafo == null) {
+            return "Grafo no cargado";
+        }
         StringBuilder sb = new StringBuilder();
         sb.append("CENTROS:\n");
         for (String centro : grafo.obtenerCentros()) {
@@ -365,13 +458,16 @@ public class OptimizadorMainUI extends Application {
         sb.append("\nRUTAS:\n");
         for (Ruta ruta : grafo.obtenerRutas()) {
             sb.append("- ").append(ruta.getOrigen()).append(" -> ").append(ruta.getDestino())
-                    .append(" (Costo: ").append(ruta.getCosto()).append(")\n");
+                    .append(" (Costo: ").append(ruta.getCosto())
+                    .append(", Tipo: ").append(ruta.getTipoRuta()).append(")\n");
         }
         return sb.toString();
     }
 
     private String generarResumenInventario() {
-        if (inventario == null) return "Inventario no cargado";
+        if (inventario == null) {
+            return "Inventario no cargado";
+        }
         List<Producto> productos = inventario.inorden();
         StringBuilder sb = new StringBuilder();
         sb.append("ID    | Nombre                      | Stock | Ubicacion\n");
@@ -383,22 +479,22 @@ public class OptimizadorMainUI extends Application {
         return sb.toString();
     }
 
-    private String generarDistanciasDijkstra(Map<String, Integer> distancias) {
+    private String generarDistanciasDijkstra(Map<String, Double> distancias) {
         StringBuilder sb = new StringBuilder();
         sb.append("Destino          | Distancia\n");
         sb.append("----------------------------\n");
-        for (Map.Entry<String, Integer> entry : distancias.entrySet()) {
+        for (Map.Entry<String, Double> entry : distancias.entrySet()) {
             if (!entry.getKey().equals("CD-Mexicali")) {
-                sb.append(String.format("%-16s | %9d\n", entry.getKey(), entry.getValue()));
+                sb.append(String.format("%-16s | %9.2fd\n", entry.getKey(), entry.getValue()));
             }
         }
         return sb.toString();
     }
 
-    private String generarMatrizFloydWarshall(int[][] matriz) {
+    private String generarMatrizFloydWarshall(double[][] matriz) {
         StringBuilder sb = new StringBuilder();
         List<String> centros = grafo.obtenerCentros();
-        sb.append("    ");
+        sb.append(String.format("%-4s", ""));
         for (String centro : centros) {
             sb.append(String.format("%-8s", centro.substring(0, Math.min(6, centro.length()))));
         }
@@ -406,22 +502,27 @@ public class OptimizadorMainUI extends Application {
         for (int i = 0; i < centros.size(); i++) {
             sb.append(String.format("%-4s", centros.get(i).substring(0, Math.min(3, centros.get(i).length()))));
             for (int j = 0; j < centros.size(); j++) {
-                sb.append(String.format("%-8s", matriz[i][j] == Integer.MAX_VALUE ? "INF" : matriz[i][j]));
+                sb.append(String.format("%-8s", matriz[i][j] == Double.POSITIVE_INFINITY ? "INF" : matriz[i][j]));
             }
             sb.append("\n");
         }
+
+        sb.append("\nLeyenda:\n");
+        sb.append("INF = No hay conexión posible\n");
+        sb.append("0.00 = Nodo consigo mismo\n");
+
         return sb.toString();
     }
 
     private String generarRedMinima(List<Ruta> mst) {
         StringBuilder sb = new StringBuilder();
-        int costoTotal = 0;
+        double costoTotal = 0.0;
         for (Ruta ruta : mst) {
             sb.append("- ").append(ruta.getOrigen()).append(" <-> ").append(ruta.getDestino())
-                    .append(" (Costo: ").append(ruta.getCosto()).append(")\n");
+                    .append(" (Costo: ").append(ruta.getCosto()).append(", Tipo: ").append(ruta.getTipoRuta()).append(")\n");
             costoTotal += ruta.getCosto();
         }
-        sb.append("\nCosto total: ").append(costoTotal).append("\nConexiones: ").append(mst.size());
+        sb.append("\nCosto total: ").append(String.format("%.2f", costoTotal)).append("\nConexiones: ").append(mst.size());
         return sb.toString();
     }
 

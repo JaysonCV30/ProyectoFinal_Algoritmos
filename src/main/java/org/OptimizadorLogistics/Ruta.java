@@ -3,17 +3,20 @@ package org.OptimizadorLogistics;
 public class Ruta {
     private String origen;
     private String destino;
-    private int costo;
+    private double costo;
+    private String tipoRuta;
 
-    public Ruta(String origen, String destino, int costo) {
+    public Ruta(String origen, String destino, double costo, String tipoRuta) {
         this.origen = origen;
         this.destino = destino;
         this.costo = costo;
+        this.tipoRuta = tipoRuta;
     }
 
     public String getOrigen() { return origen; }
     public String getDestino() { return destino; }
-    public int getCosto() { return costo; }
+    public double getCosto() { return costo; }
+    public String getTipoRuta(){ return tipoRuta; }
 
     @Override
     public String toString() {
