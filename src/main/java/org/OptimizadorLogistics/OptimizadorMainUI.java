@@ -37,7 +37,7 @@ public class OptimizadorMainUI extends Application {
     public void start(Stage primaryStage) {
         primaryStage.setTitle("Optimizador Logístico - Graph Explorer");
         primaryStage.setWidth(1200);
-        primaryStage.setHeight(800);
+        primaryStage.setHeight(700);
 
         csvManager = new CSVManager();
         inventario = new ArbolAVL<>();
@@ -126,10 +126,10 @@ public class OptimizadorMainUI extends Application {
         BorderPane root = new BorderPane();
 
         VBox topPanel = new VBox(10);
-        topPanel.setStyle("-fx-background-color: #2C3E50; -fx-padding: 15;");
+        topPanel.setStyle("-fx-background-color: #00723f; -fx-padding: 15;");
 
         Label titleLabel = new Label("Optimizador Logístico - Graph Explorer");
-        titleLabel.setStyle("-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;");
+        titleLabel.setStyle("-fx-text-fill: #82a0ec; -fx-font-size: 20px; -fx-font-weight: bold;");
 
         HBox filePanel = new HBox(15);
 
